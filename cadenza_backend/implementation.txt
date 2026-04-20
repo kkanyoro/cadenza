@@ -1,0 +1,36 @@
+Step 1: Database & Admin Initialization
+Before the API can serve data, the database needs to exist and be manageable.
+* Generate Migrations: Run makemigrations to tell Django to create the SQL instructions for the models we just wrote.
+* Apply Migrations: Run migrate to execute those instructions and physically create the tables in MySQL.
+* Create Superuser: Generate an admin account so you can log into the Django backend.
+* Register Admin Models: Update admin.py so you can manually add, edit, and delete Users, Events, and Music Stores through the Django admin interface. (This is crucial for populating dummy data for your frontend lead to test with).
+
+Step 2: Serialization (The Data Bridge)
+Next.js cannot read Python objects; it needs JSON. Serializers act as the translators between your database and the frontend.
+* Create serializers.py: Build classes for each model (User, Profile, Event, RSVP, MusicStore).
+* Define Fields: Specify exactly which database fields get exposed to the frontend (e.g., making sure we don't accidentally send user passwords).
+* Handle Relationships: Set up nested serialization so that when the frontend asks for an "Event," it also gets the details of the "Organizer" rather than just an ID number.
+
+Step 3: Views & Business Logic (The Controllers)
+This is where you define how the frontend interacts with the data (Create, Read, Update, Delete).
+* Create ViewSets: Use DRF's ModelViewSet to rapidly generate the standard CRUD operations for straightforward tables like MusicStore.
+* Write Custom Logic: Create specific views for complex actions, such as the "One-Click RSVP" system, which needs to check if a user is already attending before adding them to the database.
+* Filter & Search Setup: Implement logic so the frontend can query specific data, like searching for a Teacher by "instrument" or filtering Events where is_approved=True.
+
+Step 4: URL Routing (The Endpoints)
+Views are useless if the frontend cannot reach them. You need to map URLs to your views.
+* Configure Routers: Use DRF's DefaultRouter to automatically generate RESTful URLs (e.g., /api/events/, /api/events/1/).
+* Define Custom Paths: Wire up specific URL patterns for custom views (e.g., /api/auth/register/ or /api/events/rsvp/).
+
+Step 5: Authentication & Permissions (The Security Layer)
+Ensure that users can only do what their role allows.
+* Configure JWT Endpoints: Set up the URLs where the frontend will send login credentials to receive their Access and Refresh tokens.
+* Apply Permission Classes: Protect your views. For example:
+    * IsAuthenticated: Required to RSVP to an event.
+    * IsTeacher: Required to create a new Event.
+    * IsAdminUser: Required to toggle the is_approved status on an Event.
+
+Step 6: Testing & API Documentation
+Before handing the API over to the frontend, you must verify it works exactly as promised in the technical brief.
+* Manual Testing: Use tools like Postman or Insomnia to send GET, POST, and PUT requests to your new endpoints to ensure they return the correct JSON structure and handle errors gracefully.
+* CORS Verification: Ensure the Next.js frontend running on localhost:3000 is actually allowed to talk to the Django server running on localhost:8000 without throwing Cross-Origin errors.
